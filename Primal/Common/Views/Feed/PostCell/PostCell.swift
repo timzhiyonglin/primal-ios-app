@@ -33,6 +33,7 @@ class PostCell: UITableViewCell {
     let nipLabel = UILabel()
     let replyingToView = ReplyingToView()
     let mainLabel = NantesLabel()
+    let translationView = NoteTranslationView()
     let invoiceView = LightningInvoiceView()
     let mainImages = ImageGalleryView()
     let articleView = ArticleFeedView()
@@ -71,6 +72,11 @@ class PostCell: UITableViewCell {
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        translationView.cancelTranslation()
     }
     
     func update(_ content: ParsedContent) {
@@ -207,6 +213,7 @@ class PostCell: UITableViewCell {
         }
         
         mainLabel.attributedText = useShortText ? content.attributedTextShort : content.attributedText
+        translationView.configure(noteID: content.post.id, text: content.text)
         mainImages.resources = content.mediaResources
         mainImages.thumbnails = content.videoThumbnails
         
