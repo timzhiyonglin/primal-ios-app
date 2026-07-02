@@ -1,0 +1,30 @@
+name: Note Translation Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ci/note-translation-validation
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app
+
+      - name: Resolve packages
+        run: xcodebuild -resolvePackageDependencies -project Primal.xcodeproj -scheme Primal
+
+      - name: Build and test
+        run: >
+          xcodebuild test
+          -project Primal.xcodeproj
+          -scheme Primal
+          -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=latest'
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          CODE_SIGNING_ALLOWED=NO
